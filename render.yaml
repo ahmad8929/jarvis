@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: jarvis-backend
+    runtime: go
+    rootDir: backend
+    buildCommand: go build -o jarvis-server ./cmd/server/
+    startCommand: ./jarvis-server
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Required — set these in the Render dashboard; never commit real values here
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        fromService:
+          type: web
+          name: jarvis-backend
+          property: port
+      - key: DATABASE_URL
+        sync: false          # Set manually in dashboard: your Neon connection string
+      - key: JWT_SECRET
+        generateValue: true  # Render generates a random value on first deploy
+      - key: GEMINI_API_KEY
+        sync: false          # Set manually in dashboard
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false          # Set manually in dashboard: openssl rand -base64 32
+      # Optional — set only if enabling Google OAuth integrations
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URL
+        sync: false          # e.g. https://jarvis-backend.onrender.com/api/v1/integrations/google/callback
+      # Optional — set only if enabling weather integration
+      - key: WEATHER_API_KEY
+        sync: false
+      # Optional — restrict CORS origins in production
+      # - key: ALLOWED_ORIGINS
+      #   value: https://your-domain.com

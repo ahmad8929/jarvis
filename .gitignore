@@ -1,0 +1,27 @@
+# ── Android ──────────────────────────────────────────────────
+android/.gradle/
+android/local.properties
+android/**/*.iml
+android/.idea/
+android/app/build/
+android/core/build/
+android/build/
+android/captures/
+android/**/.externalNativeBuild/
+android/**/.cxx/
+android/**/*.keystore
+!android/debug.keystore
+
+# ── Go ───────────────────────────────────────────────────────
+backend/.env
+backend/server
+backend/tmp/
+
+# ── macOS ────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+
+# ── IDEs ─────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
