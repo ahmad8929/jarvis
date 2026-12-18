@@ -21,6 +21,10 @@ backend/tmp/
 .DS_Store
 **/.DS_Store
 
+# ── Admin panel (local only, never push) ─────────────────────
+admin/
+admin_server
+
 # ── IDEs ─────────────────────────────────────────────────────
 .idea/
 *.iml

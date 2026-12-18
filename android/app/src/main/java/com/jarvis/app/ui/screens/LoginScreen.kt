@@ -31,11 +31,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.jarvis.app.R
 import com.jarvis.app.auth.AuthViewModel
+import com.jarvis.app.ui.theme.BgDeep
 import com.jarvis.app.ui.theme.Purple400
 import com.jarvis.app.ui.theme.Purple600
 import com.jarvis.app.ui.theme.Purple800
 import com.jarvis.app.ui.theme.Purple900
-import com.jarvis.app.ui.theme.BgDeep
 import com.jarvis.app.ui.theme.SurfaceCard
 
 @Composable
@@ -47,7 +47,6 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
 
     // Entrance animation
     var visible by remember { mutableStateOf(false) }
@@ -69,15 +68,7 @@ fun LoginScreen(
         label = "slide"
     )
 
-    LaunchedEffect(uiState.errorMessage) {
-        uiState.errorMessage?.let {
-            snackbar.showSnackbar(it)
-            viewModel.clearError()
-        }
-    }
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = Color.Transparent
     ) { padding ->
         Box(
@@ -238,7 +229,25 @@ fun LoginScreen(
                             )
                         )
 
-                        Spacer(Modifier.height(28.dp))
+                        // Inline error banner
+                        uiState.errorMessage?.let { err ->
+                            Spacer(Modifier.height(16.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0x33E53935))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = err,
+                                    color = Color(0xFFFF6B6B),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
 
                         Button(
                             onClick = { viewModel.login(email, password) },

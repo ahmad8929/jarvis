@@ -49,7 +49,6 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
@@ -65,22 +64,15 @@ fun RegisterScreen(
         label = "slide"
     )
 
-    LaunchedEffect(uiState.errorMessage) {
-        uiState.errorMessage?.let {
-            snackbar.showSnackbar(it)
-            viewModel.clearError()
-        }
-    }
+    // Navigate to login immediately on success
     LaunchedEffect(uiState.successMessage) {
         if (uiState.successMessage != null) {
-            snackbar.showSnackbar(uiState.successMessage!!)
             viewModel.clearSuccess()
             onNavigateToLogin()
         }
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = Color.Transparent
     ) { padding ->
         Box(
@@ -250,7 +242,25 @@ fun RegisterScreen(
                             )
                         )
 
-                        Spacer(Modifier.height(28.dp))
+                        // Inline error banner
+                        uiState.errorMessage?.let { err ->
+                            Spacer(Modifier.height(16.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0x33E53935))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = err,
+                                    color = Color(0xFFFF6B6B),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
 
                         Button(
                             onClick = { viewModel.register(name, email, password) },

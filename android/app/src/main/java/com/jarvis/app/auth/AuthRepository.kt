@@ -15,6 +15,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
+import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,6 +49,8 @@ class AuthRepository @Inject constructor(
         return try {
             val response = api.register(RegisterRequest(name, email, password))
             Result.success(response.user)
+        } catch (e: HttpException) {
+            Result.failure(Exception(parseServerError(e) ?: "HTTP ${e.code()}"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -57,9 +61,18 @@ class AuthRepository @Inject constructor(
             val response = api.login(LoginRequest(email, password))
             saveSession(response.tokens, response.user)
             Result.success(response.user)
+        } catch (e: HttpException) {
+            Result.failure(Exception(parseServerError(e) ?: "HTTP ${e.code()}"))
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private fun parseServerError(e: HttpException): String? {
+        return try {
+            val body = e.response()?.errorBody()?.string() ?: return null
+            JSONObject(body).getString("error")
+        } catch (_: Exception) { null }
     }
 
     suspend fun refresh(): Result<TokenPair> {
