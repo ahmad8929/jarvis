@@ -48,7 +48,9 @@ data class HomeUiState(
     val voiceState: VoiceState = VoiceState.Idle,
     val partialTranscript: String = "",
     val voiceResponsesEnabled: Boolean = true,
-    val recognitionAvailable: Boolean = true
+    val recognitionAvailable: Boolean = true,
+    val userName: String = "",
+    val userEmail: String = ""
 )
 
 @HiltViewModel
@@ -80,7 +82,14 @@ class HomeViewModel @Inject constructor(
 
     init {
         tts.initialize()
-        _uiState.update { it.copy(recognitionAvailable = stt.isAvailable) }
+        val loggedIn = authRepository.authState.value as? AuthState.LoggedIn
+        _uiState.update {
+            it.copy(
+                recognitionAvailable = stt.isAvailable,
+                userName = loggedIn?.name ?: "",
+                userEmail = loggedIn?.email ?: ""
+            )
+        }
 
         viewModelScope.launch {
             stt.events.collect { event ->
@@ -142,6 +151,17 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(voiceResponsesEnabled = prefs.voiceResponsesEnabled) }
             }
         }
+    }
+
+    // ── Session ───────────────────────────────────────────────────────────────
+
+    fun logout() {
+        viewModelScope.launch { authRepository.logout() }
+    }
+
+    fun clearChat() {
+        conversationId = null
+        _uiState.update { it.copy(messages = emptyList()) }
     }
 
     // ── Text input ────────────────────────────────────────────────────────────
@@ -231,12 +251,21 @@ class HomeViewModel @Inject constructor(
                 }
 
             } catch (e: Exception) {
+                val msg = e.message ?: ""
                 val errorText = when {
-                    e.message?.contains("503") == true ->
-                        "JARVIS AI is not configured yet. Add GEMINI_API_KEY to the backend."
-                    e.message?.contains("404") == true ->
-                        "Chat endpoint not found. Is the backend running with a database?"
-                    else -> "Could not reach JARVIS. Is the backend running?"
+                    msg.contains("500") ->
+                        "I had trouble thinking just now. Please try again in a moment."
+                    msg.contains("503") ->
+                        "AI service is not configured on the server."
+                    msg.contains("404") ->
+                        "Chat service not found. Please try updating the app."
+                    msg.contains("401") || msg.contains("403") ->
+                        "Your session expired. Please log out and sign in again."
+                    msg.contains("timeout", ignoreCase = true) || msg.contains("connect", ignoreCase = true) ->
+                        "Connection timed out. The server may be starting up — please try again."
+                    msg.contains("Unable to resolve host") ->
+                        "No internet connection. Please check your network."
+                    else -> "Something went wrong. Please try again."
                 }
                 _uiState.update { state ->
                     state.copy(

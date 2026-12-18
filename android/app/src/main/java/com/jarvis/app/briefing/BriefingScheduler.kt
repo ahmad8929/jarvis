@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Calendar
 import javax.inject.Inject
@@ -38,7 +39,15 @@ class BriefingScheduler @Inject constructor(
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = pendingIntent(requestCode, type)
         val triggerMs = nextOccurrence(hour, minute, enabledDays)
-        am.setAlarmClock(AlarmManager.AlarmClockInfo(triggerMs, pi), pi)
+        // On API 31+ exact alarms need runtime permission; fall back to inexact if not granted.
+        val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            am.canScheduleExactAlarms()
+        } else true
+        if (canExact) {
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(triggerMs, pi), pi)
+        } else {
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, triggerMs, AlarmManager.INTERVAL_DAY, pi)
+        }
     }
 
     private fun cancel(requestCode: Int, type: String) {

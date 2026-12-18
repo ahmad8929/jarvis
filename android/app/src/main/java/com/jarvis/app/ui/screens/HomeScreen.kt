@@ -61,6 +61,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showUserMenu by remember { mutableStateOf(false) }
 
     val micPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -84,7 +85,19 @@ fun HomeScreen(
     }
 
     Scaffold(
-        topBar = { MySupportTopBar(onNavigateToIntegrations) },
+        topBar = {
+            MySupportTopBar(
+                userName = uiState.userName,
+                userEmail = uiState.userEmail,
+                showMenu = showUserMenu,
+                onMenuToggle = { showUserMenu = !showUserMenu },
+                onMenuDismiss = { showUserMenu = false },
+                onNavigateToIntegrations = onNavigateToIntegrations,
+                onNavigateToVoiceSettings = onNavigateToVoiceSettings,
+                onClearChat = { viewModel.clearChat() },
+                onLogout = { viewModel.logout() }
+            )
+        },
         bottomBar = {
             MySupportBottomBar(
                 selectedTab = selectedTab,
@@ -168,7 +181,17 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MySupportTopBar(onNavigateToIntegrations: () -> Unit) {
+private fun MySupportTopBar(
+    userName: String,
+    userEmail: String,
+    showMenu: Boolean,
+    onMenuToggle: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onNavigateToIntegrations: () -> Unit,
+    onNavigateToVoiceSettings: () -> Unit,
+    onClearChat: () -> Unit,
+    onLogout: () -> Unit
+) {
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -176,9 +199,7 @@ private fun MySupportTopBar(onNavigateToIntegrations: () -> Unit) {
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(listOf(Purple600, Purple900))
-                        ),
+                        .background(Brush.radialGradient(listOf(Purple600, Purple900))),
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.foundation.Image(
@@ -206,10 +227,63 @@ private fun MySupportTopBar(onNavigateToIntegrations: () -> Unit) {
         },
         actions = {
             IconButton(onClick = onNavigateToIntegrations) {
-                Icon(
-                    Icons.Default.Extension, "Integrations",
-                    tint = Purple400
-                )
+                Icon(Icons.Default.Extension, "Integrations", tint = Purple400)
+            }
+            Box {
+                IconButton(onClick = onMenuToggle) {
+                    // User avatar initials
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(Purple800),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = userName.firstOrNull()?.uppercase() ?: "U",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White
+                        )
+                    }
+                }
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = onMenuDismiss,
+                    modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    // User info header
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        Text(
+                            text = userName.ifEmpty { "User" },
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = Color.White
+                        )
+                        if (userEmail.isNotEmpty()) {
+                            Text(
+                                text = userEmail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    DropdownMenuItem(
+                        text = { Text("Voice Settings") },
+                        leadingIcon = { Icon(Icons.Default.Tune, null, tint = Purple400) },
+                        onClick = { onMenuDismiss(); onNavigateToVoiceSettings() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Clear Chat") },
+                        leadingIcon = { Icon(Icons.Default.DeleteSweep, null, tint = Purple400) },
+                        onClick = { onMenuDismiss(); onClearChat() }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    DropdownMenuItem(
+                        text = { Text("Log Out", color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = { Icon(Icons.Default.Logout, null, tint = MaterialTheme.colorScheme.error) },
+                        onClick = { onMenuDismiss(); onLogout() }
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
