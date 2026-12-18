@@ -36,7 +36,7 @@
     <application
         android:name=".JarvisApp"
         android:allowBackup="true"
-        android:label="JARVIS"
+        android:label="My Support"
         android:supportsRtl="true"
         android:theme="@style/Theme.Jarvis">
 

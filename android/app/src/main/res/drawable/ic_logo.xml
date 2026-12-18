@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer glow ring -->
+    <path
+        android:fillColor="#4C1D95"
+        android:pathData="M48,2 C73.4,2 94,22.6 94,48 C94,73.4 73.4,94 48,94 C22.6,94 2,73.4 2,48 C2,22.6 22.6,2 48,2 Z"/>
+    <!-- Main circle -->
+    <path
+        android:fillColor="#7C3AED"
+        android:pathData="M48,8 C70.1,8 88,25.9 88,48 C88,70.1 70.1,88 48,88 C25.9,88 8,70.1 8,48 C8,25.9 25.9,8 48,8 Z"/>
+    <!-- Inner soft highlight -->
+    <path
+        android:fillColor="#9333EA"
+        android:fillAlpha="0.5"
+        android:pathData="M48,14 C66.8,14 82,29.2 82,48 C82,66.8 66.8,82 48,82 C29.2,82 14,66.8 14,48 C14,29.2 29.2,14 48,14 Z"/>
+    <!-- White heart -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,70 C47.2,69.4 24,54.2 24,38 C24,28.1 30.9,21 39,21 C43.6,21 47.6,23.5 48,28 C48.4,23.5 52.4,21 57,21 C65.1,21 72,28.1 72,38 C72,54.2 48.8,69.4 48,70 Z"/>
+    <!-- Small sparkle top-right of heart -->
+    <path
+        android:fillColor="#DDD6FE"
+        android:pathData="M63,26 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"/>
+    <path
+        android:fillColor="#EDE9FE"
+        android:pathData="M70,34 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0"/>
+</vector>

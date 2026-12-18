@@ -42,7 +42,7 @@ class AuthViewModel @Inject constructor(
             _uiState.value = if (result.isSuccess) {
                 AuthUiState(successMessage = "Account created — please log in")
             } else {
-                AuthUiState(errorMessage = friendlyError(result.exceptionOrNull()))
+                AuthUiState(errorMessage = friendlyError(result.exceptionOrNull(), isRegister = true))
             }
         }
     }
@@ -78,7 +78,7 @@ class AuthViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(successMessage = null)
     }
 
-    private fun friendlyError(e: Throwable?): String {
+    private fun friendlyError(e: Throwable?, isRegister: Boolean = false): String {
         val msg = e?.message ?: return "An unexpected error occurred"
         return when {
             msg.contains("401") || msg.contains("invalid email or password", ignoreCase = true) ->
@@ -86,9 +86,12 @@ class AuthViewModel @Inject constructor(
             msg.contains("409") || msg.contains("already registered", ignoreCase = true) ->
                 "An account with this email already exists"
             msg.contains("400") -> "Please check your input and try again"
-            msg.contains("Unable to resolve host") || msg.contains("timeout", ignoreCase = true) ->
-                "Cannot reach the server. Check your connection."
-            else -> "Login failed. Please try again."
+            msg.contains("Unable to resolve host") || msg.contains("failed to connect", ignoreCase = true) ->
+                "Cannot reach the server. Check your internet connection."
+            msg.contains("timeout", ignoreCase = true) || msg.contains("connect timed out", ignoreCase = true) ->
+                "Server is waking up — please try again in a moment."
+            isRegister -> "Registration failed. Please try again."
+            else -> "Sign in failed. Please try again."
         }
     }
 }
