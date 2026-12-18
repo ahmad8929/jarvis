@@ -21,18 +21,14 @@ android {
 
     buildTypes {
         debug {
-            // Emulator → host loopback. For a physical device on the same LAN,
-            // override in local.properties: BACKEND_BASE_URL=http://192.168.x.x:8080/
-            val localUrl = project.findProperty("BACKEND_BASE_URL") as String?
-                ?: "http://10.0.2.2:8080/"
-            buildConfigField("String", "BACKEND_BASE_URL", "\"$localUrl\"")
+            val url = project.findProperty("BACKEND_BASE_URL") as String?
+                ?: "https://jarvis-d100.onrender.com/"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$url\"")
         }
         release {
-            // Set BACKEND_BASE_URL in local.properties or pass via -PBACKEND_BASE_URL=...
-            // Falls back to Render URL placeholder — replace before distributing.
-            val prodUrl = project.findProperty("BACKEND_BASE_URL") as String?
-                ?: "https://jarvis-backend.onrender.com/"
-            buildConfigField("String", "BACKEND_BASE_URL", "\"$prodUrl\"")
+            val url = project.findProperty("BACKEND_BASE_URL") as String?
+                ?: "https://jarvis-d100.onrender.com/"
+            buildConfigField("String", "BACKEND_BASE_URL", "\"$url\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
