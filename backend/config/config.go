@@ -44,7 +44,7 @@ func Load() *Config {
 	}
 	model := os.Getenv("GEMINI_MODEL")
 	if model == "" {
-		model = "gemini-2.0-flash"
+		model = "gemini-2.0-flash-lite"
 	}
 	timeout := 30 * time.Second
 	if v := os.Getenv("GEMINI_TIMEOUT"); v != "" {

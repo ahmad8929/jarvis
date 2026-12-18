@@ -31,7 +31,7 @@ func NewClient(apiKey, model string, timeout time.Duration) (*Client, error) {
 		return nil, fmt.Errorf("GEMINI_API_KEY is not set")
 	}
 	if model == "" {
-		model = "gemini-2.0-flash"
+		model = "gemini-2.0-flash-lite"
 	}
 	return &Client{
 		apiKey: apiKey,
