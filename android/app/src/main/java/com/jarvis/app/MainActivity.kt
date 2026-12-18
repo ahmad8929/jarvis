@@ -1,9 +1,11 @@
 package com.jarvis.app
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,28 +28,30 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    // POST_NOTIFICATIONS permission launcher (API 33+)
+    private val notificationPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* result ignored — the app works without it */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        requestAppPermissions()
         setContent {
             JarvisTheme {
                 val authViewModel: AuthViewModel = hiltViewModel()
                 val authState by authViewModel.authState.collectAsState()
-
                 var screen by remember {
                     mutableStateOf(intent.getStringExtra("navigate_to") ?: "home")
                 }
 
                 when {
                     authState is AuthState.LoggedOut && screen != "register" -> {
-                        LoginScreen(
-                            onNavigateToRegister = { screen = "register" }
-                        )
+                        LoginScreen(onNavigateToRegister = { screen = "register" })
                     }
                     authState is AuthState.LoggedOut && screen == "register" -> {
-                        RegisterScreen(
-                            onNavigateToLogin = { screen = "home" }
-                        )
+                        RegisterScreen(onNavigateToLogin = { screen = "home" })
                     }
                     else -> {
                         when (screen) {
@@ -72,5 +76,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun requestAppPermissions() {
+        // POST_NOTIFICATIONS — required on API 33+ to show reminder/alarm notifications
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        // SCHEDULE_EXACT_ALARM is handled lazily in AlarmScheduler (falls back to inexact if not granted).
+        // We do NOT redirect to Settings on startup — that interrupts the launch flow.
+        // Users can grant it via Settings > Apps > My Support > Alarms & Reminders if they want exact timing.
     }
 }

@@ -123,7 +123,7 @@ fun LoginScreen(
 
                 // Logo
                 Image(
-                    painter = painterResource(R.drawable.ic_logo),
+                    painter = painterResource(R.drawable.logo),
                     contentDescription = "My Support logo",
                     modifier = Modifier
                         .size(90.dp)

@@ -125,7 +125,7 @@ fun RegisterScreen(
                 Spacer(Modifier.height(56.dp))
 
                 Image(
-                    painter = painterResource(R.drawable.ic_logo),
+                    painter = painterResource(R.drawable.logo),
                     contentDescription = "My Support logo",
                     modifier = Modifier
                         .size(76.dp)

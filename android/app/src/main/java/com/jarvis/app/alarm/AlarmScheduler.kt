@@ -25,11 +25,21 @@ object AlarmScheduler {
     fun schedule(context: Context, reminderId: String, title: String, scheduledAtMillis: Long, requestCode: Int) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = buildPendingIntent(context, reminderId, title, requestCode)
-
-        // setAlarmClock is exact on all API levels we support (minSdk 26)
-        // and doesn't require any special permission.
         val info = AlarmManager.AlarmClockInfo(scheduledAtMillis, pi)
-        am.setAlarmClock(info, pi)
+        // On API 31+ exact alarms need SCHEDULE_EXACT_ALARM; fall back to inexact if not granted.
+        val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            am.canScheduleExactAlarms()
+        } else true
+        try {
+            if (canExact) {
+                am.setAlarmClock(info, pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, scheduledAtMillis, pi)
+            }
+        } catch (e: SecurityException) {
+            // Last-resort fallback — permission revoked between check and call
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, scheduledAtMillis, pi)
+        }
     }
 
     fun cancel(context: Context, reminderId: String, title: String, requestCode: Int) {

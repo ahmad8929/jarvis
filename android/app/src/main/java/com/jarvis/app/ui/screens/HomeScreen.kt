@@ -203,7 +203,7 @@ private fun MySupportTopBar(
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.foundation.Image(
-                        painter = painterResource(R.drawable.ic_logo),
+                        painter = painterResource(R.drawable.logo),
                         contentDescription = null,
                         modifier = Modifier.size(32.dp)
                     )
@@ -485,7 +485,7 @@ private fun EmptyState() {
             contentAlignment = Alignment.Center
         ) {
             androidx.compose.foundation.Image(
-                painter = painterResource(R.drawable.ic_logo),
+                painter = painterResource(R.drawable.logo),
                 contentDescription = null,
                 modifier = Modifier.size(88.dp)
             )
@@ -564,7 +564,7 @@ private fun MessageBubble(message: Message) {
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.foundation.Image(
-                        painter = painterResource(R.drawable.ic_logo),
+                        painter = painterResource(R.drawable.logo),
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
@@ -630,7 +630,7 @@ private fun TypingIndicator() {
             contentAlignment = Alignment.Center
         ) {
             androidx.compose.foundation.Image(
-                painter = painterResource(R.drawable.ic_logo),
+                painter = painterResource(R.drawable.logo),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp)
             )

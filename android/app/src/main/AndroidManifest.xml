@@ -36,6 +36,8 @@
     <application
         android:name=".JarvisApp"
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="My Support"
         android:supportsRtl="true"
         android:theme="@style/Theme.Jarvis">
